@@ -1,13 +1,25 @@
 <script>
+    import { gameOver } from "./store.js";
+    import { fade } from "svelte/transition";
     import Keyboard from "./components/Keyboard.svelte";
     import Board from "./components/Board.svelte";
+    import GameOver from "./components/GameOver.svelte";
 </script>
 
 
 <main>
     <nav>Chartle</nav>
-    <Board/>
-    <Keyboard/>
+
+    {#if $gameOver}
+    <div in:fade={{duration: 1000}}>
+        <GameOver />
+    </div>
+    {:else}
+        <div in:fade={{duration: 800}}>
+            <Board />
+            <Keyboard />
+        </div>
+    {/if}
 </main>
 
 <style>
