@@ -1,12 +1,19 @@
 import Cell from "./Cell";
 import { For } from "solid-js";
 
-export default function Board() {
+const Board = () => {
   return (
-    <div>
-      <For>
-        <Cell />
-      </For>
-    </div>
+    <>
+      <Index each={guesses()}>
+        {(guess, i) => (
+          <CompletedRow isRevealing={isRevealing} guess={guess} key={i} />
+        )}
+      </Index>
+
+
+      <Index each={empties()}>{() => <EmptyRow />}</Index>
+    </>
   );
-}
+};
+
+export default Board;
