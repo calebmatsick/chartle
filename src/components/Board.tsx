@@ -1,5 +1,6 @@
 import Cell from "./Cell";
-import { For } from "solid-js";
+import { Show, Index } from "solid-js";
+
 
 const Board = () => {
   return (
@@ -13,7 +14,6 @@ const Board = () => {
       <Show when={guesses().length < MAX_GUESSES}>
         <CurrentRow guess={currentGuess()} />
       </Show>
-
 
       <Index each={empties()}>{() => <EmptyRow />}</Index>
     </>
