@@ -10,6 +10,10 @@ const Board = () => {
         )}
       </Index>
 
+      <Show when={guesses().length < MAX_GUESSES}>
+        <CurrentRow guess={currentGuess()} />
+      </Show>
+
 
       <Index each={empties()}>{() => <EmptyRow />}</Index>
     </>
