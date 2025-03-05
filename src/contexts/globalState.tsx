@@ -17,33 +17,29 @@ type Context = {
 
 const GlobalStateContext = createContext<Context>();
 
-export const GlobalStateProvider = (props: { children: JSX.Element }) => {
+export const GlobalStateProvider: Component<{ children: JSX.Element }> = (props) => {
   const [isRevealing, setRevealing] = createSignal(false);
   const [currentGuess, setCurrentGuess] = createSignal("");
-  const [guesses, setGuesses] = createSignal(loadGameStateFromLocalStorage());
+  const [guesses, setGuesses] = createSignal<string[]>([]);
+
+  const store: Context = {
+    answer,
+    isRevealing,
+    setRevealing,
+    currentGuess,
+    setCurrentGuess,
+    guesses,
+    setGuesses,
+  };
 
   onMount(() => {
     const storedGuesses = loadGameStateFromLocalStorage();
-    if (storedGuesses.length > 0) {
-      setGuesses(storedGuesses);
+    if (storedGuesses?.answer === answer) {
+      setGuesses(storedGuesses.guesses);
     }
   });
 
-  return (
-    <GlobalStateContext.Provider
-      value={{
-        answer,
-        isRevealing,
-        setRevealing,
-        currentGuess,
-        setCurrentGuess,
-        guesses,
-        setGuesses,
-      }}
-    >
-      {props.children}
-    </GlobalStateContext.Provider>
-  );
+  return <GlobalStateContext.Provider value={store}>{props.children}</GlobalStateContext.Provider>
 };
 
 export const useGlobalState = () => {
