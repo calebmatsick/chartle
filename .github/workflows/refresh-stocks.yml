@@ -1,0 +1,61 @@
+name: Refresh Stock Data
+
+on:
+  schedule:
+    # Weekly on Monday at 03:00 UTC (Sunday evening US time)
+    - cron: '0 3 * * 1'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: refresh-stocks
+  cancel-in-progress: false
+
+jobs:
+  refresh:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Install uv
+        uses: astral-sh/setup-uv@v5
+
+      - name: Fetch latest stock charts and fundamentals
+        run: uv run scripts/fetch_stocks.py --refresh
+
+      - name: Validate dataset integrity
+        run: |
+          python3 - <<'EOF'
+          import json
+          from pathlib import Path
+
+          stocks = json.loads(Path("public/data/stocks.json").read_text(encoding="utf-8"))
+          assert len(stocks) >= 400, f"Expected >= 400 stocks, got {len(stocks)}"
+          popular_count = sum(1 for s in stocks if s.get("popular"))
+          assert popular_count >= 150, f"Expected >= 150 popular stocks, got {popular_count}"
+
+          charts_dir = Path("public/data/charts")
+          for s in stocks:
+              chart_path = charts_dir / f"{s['chartId']}.json"
+              assert chart_path.exists(), f"Missing chart file for {s['ticker']}: {chart_path}"
+              chart = json.loads(chart_path.read_text(encoding="utf-8"))
+              assert len(chart.get("closes", [])) >= 180, f"Chart too short for {s['ticker']}"
+
+          print(f"Validated {len(stocks)} stocks ({popular_count} standard).")
+          EOF
+
+      - name: Commit and push updated data
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add public/data
+          if git diff --cached --quiet; then
+            echo "No changes to public/data."
+          else
+            git commit -m "chore(data): refresh stock charts and fundamentals"
+            git push
+          fi

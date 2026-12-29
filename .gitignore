@@ -1,0 +1,13 @@
+# Dependencies & build
+node_modules/
+dist/
+.vite/
+
+# Python / data fetch cache
+scripts/.cache_fundamentals.json
+.venv/
+__pycache__/
+
+# OS / editor
+.DS_Store
+*.log
