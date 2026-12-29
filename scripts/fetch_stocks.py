@@ -1,7 +1,7 @@
 # /// script
-# requires-python = ">=3.11"
+# requires-python = ">=3.12"
 # dependencies = [
-#     "yfinance>=0.2.50",
+#     "yfinance>=1.0",
 #     "requests>=2.32",
 #     "beautifulsoup4>=4.12",
 #     "lxml>=5.0",

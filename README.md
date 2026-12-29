@@ -44,7 +44,7 @@ Chartle builds to a static `dist/` bundle (~4.9 MB) suitable for Cloudflare Work
 - **Project name:** `chartle` (kept separate from any blog or root-site project)
 - **Build command:** `npm run build`
 - **Output directory:** `dist`
-- **Environment variable:** `NODE_VERSION = 22`
+- **Environment variable:** `NODE_VERSION = 26` (matches [`.nvmrc`](.nvmrc))
 
 ### Running Alongside a Separate Blog on the Same Domain
 
